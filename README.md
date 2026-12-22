@@ -2,6 +2,21 @@
 
 Mathematical explorations and solved problems. Novelty is not established; these results make no claim about P versus NP or cryptographic security.
 
+## Two shifted powers and a small range sum
+
+What happens when you add up a polynomial's values as ordinary integers, choosing representatives from 0 through p−1? For every fixed integer k ≥ 2 and every prime p > k+2, the polynomial
+
+$$
+k+X^{(p-1)/2}-(X-1)^{(p-1)/2}
+$$
+
+has sum kp and degree (p−3)/2. This gives a negative answer to [Problem 5.2 in *On polynomials of small range sum*](https://arxiv.org/pdf/2311.06136v3#page=27).
+
+- [Proof and sharp bound for a bounded number of shifts](range-sums.md). Chebyshev nodes characterize equality for k ≥ 3 in the stated range.
+- [Iterating an uneven echo ring](echo-transients.md). The same polynomials determine how long a ring can take to enter a cycle. For six sites over the field of seven elements, the possible positive maximum times are 1, 2, 3 and 6.
+
+Run `python -m unittest -v` from the repository root with Python 3.10 or newer. The [finite checks](test_range_sums.py) use only the standard library.
+
 ## Weighted echo rings
 
 Let p be prime, n >= 1, and a, b in F_p with b != 0. Put x_1, ..., x_n on a ring, with x_(n+1) = x_1.
