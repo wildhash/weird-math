@@ -54,3 +54,20 @@ const six=[[9,[0,1,3,5,2,4]],[20,[0,2,5,3,1,4]],[0,[0,2,3,5,1,4]],[27,[0,1,2,5,3
 const covered=new Set(six.flatMap(([flip,perm])=>projectedHullCorners(6,perm,flip)));
 check(covered.size===64&&six.length===6,"six-dimensional optimum attained");
 console.log({out,sixCover:covered.size});
+
+const seven=[
+[48,[2,5,3,0,1,4]], [40,[0,2,3,5,4,1]], [38,[3,4,2,1,0,5]],
+[39,[2,0,4,5,1,3]], [36,[3,2,1,5,4,0]], [9,[0,2,1,4,3,5]],
+[12,[0,2,3,4,1,5]], [7,[3,5,1,4,0,2]], [4,[1,2,0,3,5,4]],
+[63,[3,1,2,4,0,5]]];
+const counts7=new Uint8Array(128);
+for(const [m,perm] of seven){
+  const c=projectedHullCorners(7,[...perm,6],m);
+  let x=m;
+  const path=[x,...perm.map(i=>x^=1<<i)];
+  const forced=[...path,...path.map(x=>x^127)].sort((a,b)=>a-b);
+  check(c.length===14&&String(c)===String(forced),"path/hull correspondence");
+  for(const v of c)counts7[v]++;
+}
+check(counts7.every(c=>c>=1),"7D cover");
+console.log({sevenViews:seven.length,once:counts7.filter(c=>c===1).length,twice:counts7.filter(c=>c===2).length});
