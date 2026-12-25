@@ -1,0 +1,21 @@
+# How far the linear noise laws stay exact
+
+This extends the [four-view](planar-redundancy.md) and [three-view](planar-three.md) results for nonempty compact convex subsets K of the known unit 4-cube. The maps and coefficients are unchanged; ε bounds whole-shadow Euclidean Hausdorff errors.
+
+## Four views: the linear regime ends exactly at 0.541196
+
+For the four reflected equiangular views, write L₄=√(2+√2). The worst hidden gap is exactly L₄ε for 0≤ε≤1/L₄. Above 1/L₄ the worst gap is strictly smaller than L₄ε. This puts the endpoint at 0.541196, twice the range proved in the previous note. At ε=0.5 the gap can be exactly 0.923880.
+
+For the lower bound use the same balanced cut Σx_i≥2D with D≤1. The removed origin is farthest, at distance D. It suffices to check vertices of the projected cube polygon because distance to the projected cut is convex. These polygon vertices are precisely the images of certified corners: expose a polygon vertex with a functional chosen away from the finitely many column-zero lines, obtaining a unique maximizing cube vertex. Conversely, the strict sign witness at a certified corner exposes its projected image.
+
+If a view certifies the origin, put D on each extreme-pair coordinate to recover its image within D/L₄. If it does not, the image is not a polygon vertex and need not be tested separately. All original corners of Hamming weight two or more already pass the cut. At a unit corner e_i and D>1/2, take the orthogonal coordinate pair among {0,2},{1,3} not containing i, and raise both its coordinates by (2D−1)/2. This lift fits in the cube and meets the cut. Its projected shift has norm (2D−1)/2≤D/L₄, since the two mapped columns are orthogonal with length 1/√2 and D≤1. The upper bound already proved gives equality.
+
+For strictness, suppose D=L₄ε>0. At a farthest reflected corner take the inward supporting unit normal w. Of its two certifying views select one with ||w_E||≤1/√2 on its extreme pair. A nearest shadow point has a cube lift x. The nonnegative fixed-image lift polytope is compact, and maximization of w·x over it takes a vertex with at most two active coordinates. Equality in the upper bound forces ||w_E||=1/√2, because non-extreme supports give at most √2 ε<L₄ε. Every maximizing vertex must use E and must attain the least singular direction, with equal nonnegative entries on that pair. Its norm is ε/sin(π/8), so each entry equals L₄ε. This maximizing vertex is unique because the two extreme columns are linearly independent. The original cube lift must also maximize w·x, since its value is at least D and the upper bound is D. It is therefore the same vertex, so its entries are at most one. This forces ε≤1/L₄. The maximum over admissible K exists for each ε: nonempty compact convex subsets of a fixed compact cube form a Hausdorff-compact space, projections are continuous, and the constraints are closed. Hence above the endpoint the *maximum* is strictly below the linear bound.
+
+## Three views: exact at least through 0.384379
+
+Use the same split-weight cut w·x≥D at the origin with w=(p,q,q,p), p≈0.421790, q≈0.567533, and L₃≈2.097328. Set D*=p/(1−1/L₃)≈0.806168, which is below 2p. The cut's distance from the origin is D for D≤D*, because the nearest point D w fits in the cube. Any corner of weight two or more survives. The extreme-pair lifts at the origin still fit because each entry is at most D/(2p)<1.
+
+For a removed unit corner e_i select the orthogonal pair J avoiding i; its two weights are p and q, with ||w_J||=1/√2. Increase its two coordinates by the vector 2(D−w_i)w_J. This fits in the cube: each added coordinate is at most 2(D*−p)q<1. Its dot product with w closes the deficit, and its projected displacement norm is D−w_i≤D−p≤D/L₃. Thus all shadow errors are at most D/L₃ and the earlier upper bound forces equality. The resulting interval is ε≤p/(L₃−1)≈0.384379. This is a proven extension, **not** an endpoint theorem for three views.
+
+Run `node planar-finite-range-check.cjs` for numerical corroboration. It builds the actual clipped vertices, including configurations with multiple removed unit corners, and measures projected polygon gaps over 2,048 four-view and 128 three-view cases. It also checks that the old four-view witness no longer realizes the linear law beyond D=1; the global strictness is supplied separately by the proof.
