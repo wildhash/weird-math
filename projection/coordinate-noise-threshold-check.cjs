@@ -36,3 +36,29 @@ for(let z=0;z<1536;z++){
 }
 return {rules,lifts};
 })());
+
+console.log((function checkFullCenter(){
+const need=(p,m)=>{if(!p)throw Error(m)};
+let seed=792421,cases=0,reduced=0;
+const r=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+for(let d=2;d<=45;d++)for(let k=1;k<d;k++){
+ const m=2*k-d,cross=(Math.sqrt(d)-m)/(2*(Math.sqrt(d)-Math.sqrt(k)));
+ const curve=e=>Math.max(0,e-.5,(e*Math.sqrt(k)-m/2)/Math.sqrt(d));
+ const E=[0,.5,1,.5-1e-8,.5+1e-8,...(cross>0&&cross<1?[cross,cross-1e-9,cross+1e-9]:[])];
+ for(let trial=0;trial<128;trial++){
+  const w=Array.from({length:d},(_,j)=>trial<3?(trial===0?1:trial===1?+(j===0):1+j*1e-9):r()**(trial%7+1)).sort((a,b)=>b-a);
+  const e=E[trial%E.length]??r(),tol=trial%3===0?r():e;
+  const A=Math.hypot(...w.slice(0,k)),N=Math.hypot(...w),T=w.slice(0,k).reduce((a,b)=>a+b,0),U=w.slice(k).reduce((a,b)=>a+b,0);
+  need((tol*A+(U-T)/2)/N<=curve(tol)+2e-13,"full sorted normal");
+  cases++;
+ }
+ for(const e of E)for(let j=0;j<=32;j++){
+  const z=j/32,value=(e*Math.sqrt(1+(k-1)*z*z)-(1+(m-1)*z)/2)/Math.sqrt(1+(d-1)*z*z);
+  need(value<=curve(e)+2e-13,"reduced normal");
+  if(j===0)need(Math.abs(value-(e-.5))<1e-12,"face endpoint");
+  if(j===32)need(Math.abs(value-(e*Math.sqrt(k)-m/2)/Math.sqrt(d))<1e-12,"diagonal endpoint");
+  reduced++;
+ }
+}
+return {cases,reduced};
+})());
