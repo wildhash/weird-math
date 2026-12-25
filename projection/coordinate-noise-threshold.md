@@ -26,7 +26,7 @@ For every 1≤k≤d and common 0≤ε≤1, the exact worst missing distance at t
 
 The two nonzero terms correspond to genuinely different extremal shapes. A one-axis slice x₁≥ε has center distance max(0,ε−1/2). Its shadows are exact when that axis is omitted and have error ε when retained. A diagonal cut ∑xᵢ≥d−k+ε√k has center distance max(0,[ε√k−(2k−d)/2]/√d). To lift a visible point y, put 1 on the omitted coordinates and raise the visible entries to at least ε/√k, moving them by at most ε in Euclidean norm. Taking C attains the zero case.
 
-For instance with every 5-coordinate view in dimension 8, the diagonal cut is worse at ε=0.6 (0.12073 vs 0.1), but the face slice is worse at ε=0.8 (0.3 vs 0.27900). They switch at ε≈0.6992608526.
+For instance with every 5-coordinate view in dimension 8, the diagonal cut is worse at ε=0.6 (0.12079 vs 0.1), but the face slice is worse at ε=0.8 (0.3 vs 0.27890). They switch at ε≈0.6992608526.
 
 **Threshold, including equality.** If k≥d/2, the center is forced exactly through ε=½ min{(2k−d)/√k,1}. If k<d/2 it can be absent even at ε=0. Once an example excludes the center, it remains admissible at larger tolerance. In 3D face views the guarantee ends at 1/(2√2)≈0.353553 and the diagonal cut breaks it first. In 4D face views it ends at 1/2 and the face slice breaks it first. These statements concern the center, not full reconstruction.
 
