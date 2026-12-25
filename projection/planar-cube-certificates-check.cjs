@@ -9,13 +9,13 @@ const ids=n=>Array.from({length:n},(_,i)=>i);
 const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 function uniqueHullCorners(cols){
  const d=cols.length, by=new Map();
- for(const n of ids(1<<d)){
+ for(const mask of ids(1<<d)){
   let x=0,y=0;
-  for(const i of ids(d)) if(n>>i&1){x+=cols[i][0];y+=cols[i][1];}
+  for(const i of ids(d)) if(mask>>i&1){x+=cols[i][0];y+=cols[i][1];}
   const key=[x,y].join(",");
-  if(by.has(key))by.get(key).n=-1;else by.set(key,{x,y,n});
+  if(by.has(key))by.get(key).mask=-1;else by.set(key,{x,y,mask});
  }
- const p=[...by.values()].sort((a,b)=>a.x-b.x||a.y-b.y);
+ const points=[...by.values()].sort((a,b)=>a.x-b.x||a.y-b.y);
  function chain(points){
   const h=[];
   for(const q of points){
@@ -24,10 +24,10 @@ function uniqueHullCorners(cols){
   }
   return h.slice(0,-1);
  }
- return [...chain(p),...chain([...p].reverse())].map(v=>v.n).filter(n=>n>=0);
+ return [...chain(points),...chain([...points].reverse())].map(v=>v.mask).filter(mask=>mask>=0);
 }
-for(const [d0,paths] of Object.entries(fixtures)){
- const d=+d0, coverage=ids(1<<d).map(()=>0);
+for(const [dimensionKey,paths] of Object.entries(fixtures)){
+ const d=+dimensionKey, coverage=ids(1<<d).map(()=>0);
  const coord=i=>ids(d).map(j=>[i===j?1:0,i+1===j?1:0]);
  for(let i=0;i<d-1;i+=2)want(uniqueHullCorners(coord(i)).length===0);
  for(const [mask,...order] of paths){
@@ -43,19 +43,19 @@ for(const [d0,paths] of Object.entries(fixtures)){
  console.log(d+"D:",coverage.length+" corners, 2 double hits");
 }
 for(const d of [4,8,16]){
- const mult=ids(1<<d).map(()=>0), p=ids(d).map(j=>(1<<j)-1);
- for(const n of ids(1<<(d-1))){
+ const multiplicity=ids(1<<d).map(()=>0), prefixes=ids(d).map(j=>(1<<j)-1);
+ for(const mask of ids(1<<(d-1))){
   let label=0;
-  for(const i of ids(d))if(n>>i&1)label^=i^((i+1)%d);
+  for(const i of ids(d))if(mask>>i&1)label^=i^((i+1)%d);
   if(label!==0)continue;
-  for(const x of p){mult[n^x]++;mult[n^x^((1<<d)-1)]++;}
+  for(const prefix of prefixes){multiplicity[mask^prefix]++;multiplicity[mask^prefix^((1<<d)-1)]++;}
  }
- want(mult.every(x=>x===1));
+ want(multiplicity.every(x=>x===1));
  const edges=new Set(), counts=ids(d).map(()=>0);
  for(let t=1;t<d;t++)for(const u of ids(d))if(u<(u^t)){
   edges.add(u+","+(u^t));counts[u]++;counts[u^t]++;
  }
  want(edges.size===d*(d-1)/2&&counts.every(x=>x===d-1));
- console.log(d+"D:",mult.length+" singly covered; "+edges.size+" distinct axis pairs");
+ console.log(d+"D:",multiplicity.length+" singly covered; "+edges.size+" distinct axis pairs");
 }
 })();
