@@ -18,20 +18,36 @@ The maximum includes w=0. If ε_S≤1 the inner maximization equals ε_S ||w_S||
 
 **Attainment.** In coordinates reflected to the corner nearest q, cut C by w·x≥min_S b_S(w). For each target y in a retained cube pick a maximizer z for that S and w. The visible lift min(1,y+z), coordinatewise, dominates z and is within ε_S of y. Take all omitted coordinates equal to 1. This point meets the cut, so the cut satisfies every tolerance. Its halfspace gives at least the asserted distance (take w of norm one for a positive objective by homogeneity). The cut is nonempty because it contains the all-ones corner. Compactness of the positive unit ball and continuity of the bounded support objectives guarantee attainment.
 
-## All k-coordinate views: center threshold and an exact finite curve segment
+## All k-coordinate views: exact center distance through one edge of noise
 
-Let 1≤k≤d and every k-coordinate tolerance equal ε. For 0≤ε≤1 a minimizing view retains the k largest weights: swapping a smaller retained weight for a larger omitted one decreases the omitted sum by Δ and increases the retained 2-norm by at most Δ. For that view write the k retained weights as t·1+u where t is their minimum and u≥0. Let r=d−k. Omitted weights are at most t, so the support objective at the center is bounded by
+For every 1≤k≤d and common 0≤ε≤1, the exact worst missing distance at the center is
 
-    (ε√k − (k−r)/2)t + (ε−1/2)||u||₁.
+    max{0, ε−1/2, [ε√k − (2k−d)/2]/√d}.
 
-Indeed it equals ε||w_S||₂ plus half the omitted sum minus half the retained sum, and ||w_S||₂≤√k t+||u||₁.
+The two nonzero terms correspond to genuinely different extremal shapes. A one-axis slice x₁≥ε has center distance max(0,ε−1/2). Its shadows are exact when that axis is omitted and have error ε when retained. A diagonal cut ∑xᵢ≥d−k+ε√k has center distance max(0,[ε√k−(2k−d)/2]/√d). To lift a visible point y, put 1 on the omitted coordinates and raise the visible entries to at least ε/√k, moving them by at most ε in Euclidean norm. Taking C attains the zero case.
 
-**Threshold, including equality.** If k≥d/2, both coefficients are nonpositive exactly when ε≤½ min{(2k−d)/√k,1}. Thus the center is forced throughout that interval. Immediately above it, a uniform w gives a positive objective if the first term determines the threshold; a single-axis w gives one if the second does. The corresponding feasible cuts come from the attainment proof; monotonicity extends failure to larger ε. If k<d/2 the uniform objective is positive already at ε=0.
+For instance with every 5-coordinate view in dimension 8, the diagonal cut is worse at ε=0.6 (0.12073 vs 0.1), but the face slice is worse at ε=0.8 (0.3 vs 0.27900). They switch at ε≈0.6992608526.
 
-**Exact distance through ε=1/2.** On this whole interval the second coefficient is nonpositive. Put A=ε√k−(2k−d)/2 and track the omitted-weight deficit L=∑_{j∉S}(t−w_j). The objective is at most A t−L/2+(ε−1/2)||u||₁. By Cauchy–Schwarz, dt+||u||₁−L=∑_j w_j≤√d when ||w||₂≤1. Thus t≤1/√d+L/d. Hence the objective is at most A/√d+(A/d−1/2)L≤A/√d, since A≤d/2 for ε≤1/2 and k≥1. For A<0 the earlier nonpositive bound suffices. Uniform unit weights attain the positive value; w=0 attains zero. Therefore the exact worst missing distance at the center on this interval is
+**Threshold, including equality.** If k≥d/2, the center is forced exactly through ε=½ min{(2k−d)/√k,1}. If k<d/2 it can be absent even at ε=0. Once an example excludes the center, it remains admissible at larger tolerance. In 3D face views the guarantee ends at 1/(2√2)≈0.353553 and the diagonal cut breaks it first. In 4D face views it ends at 1/2 and the face slice breaks it first. These statements concern the center, not full reconstruction.
 
-    max(0, [ε√k − (2k−d)/2]/√d).
+### Why other normals cannot do worse
 
-For 3D face views, the threshold is 1/(2√2)≈0.353553 and the uniform corner cut wins. For 4D face views, 1/2 is the threshold and the first counterexample is a one-axis slice. The center statement concerns membership, not recovery of the entire cube.
+For ε≤1 the minimizing view retains the k largest weights: swapping a smaller retained weight for a larger omitted weight decreases the omitted sum by their difference Δ and increases the retained norm by at most Δ. The homogeneous objective for a nonzero normal is the support gap divided by its norm. Set r=d−k and m=2k−d. Let A be the norm, T the sum, and t the minimum of the retained weights. If r=0 the objective is ε−T/(2A)≤ε−1/2, so assume r≥1.
 
-Run `node coordinate-noise-threshold-check.cjs`: 9,720 direction/size controls through dimension 10 and 1,536 unequal-tolerance clipping checks. See [Gardner, Kiderlen and Milanfar](https://faculty.gardner.wwu.edu/GKMExtendedversion.pdf) for related support-function tomography. No priority claim.
+At fixed omitted norm, equalize the r omitted entries to s; this maximizes their sum and preserves s≤t. The objective becomes (εA−T/2+rs/2)/√(A²+rs²). Its derivative in s has the sign of A²−(2εA−T)s. This is nonnegative on [0,t], because T≥A, ε≤1 and s≤A. Thus take s=t.
+
+At fixed A and t, the retained sum is minimized by (x,t,…,t), where x=√(A²−(k−1)t²): if the increments over t sum to U then A²≤kt²+2tU+U², with equality attained by placing all increments on one coordinate. This improves the objective while preserving the denominator.
+
+Now set z=t/x; the resulting ratio has the form
+
+    f(z) = [ε√(1+(k−1)z²) − (1+(m−1)z)/2] / √(1+(d−1)z²),  0≤z≤1.
+
+For k=1 the reduction has z=1; a bound over the entire interval is still valid. In general f′ has the sign of
+
+    z[d−1 − 2εr/√(1+(k−1)z²)] − (m−1).
+
+If m≥1, the bracket is nondecreasing. While it is negative the expression is nonpositive; once it is nonnegative its product with z is nondecreasing. Thus f has no interior value larger than both endpoints. If m≤0, the bracket is at least d−1−2r=m−1, so the sign expression is at least (1−m)(1−z)≥0. Again an endpoint suffices. At z=0 and z=1 the values are exactly the face and diagonal terms, and the zero normal gives zero. This proves the formula. The unsaturated argument does not give the curve for ε>1.
+
+## Replay and context
+
+Run `node coordinate-noise-threshold-check.cjs`. It checks 9,720 direction/size controls through dimension 10 and 1,536 unequal-tolerance clipping controls, plus 126,720 sorted-normal and 168,201 reduced-normal tests through dimension 45. These checks corroborate the proof, not replace it. See [Gardner, Kiderlen and Milanfar](https://arxiv.org/abs/math/0608011) for related support-function tomography. No literature-priority claim.
