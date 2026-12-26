@@ -20,6 +20,6 @@ Every independent positive six-triple support is covered by the following enumer
 
 The checker retains 135 representative supports (not claimed pairwise nonisomorphic), tests 1,082 two-column span extensions, and finds no robust eight-view family. The exclusion is finite and computer-assisted. All pivot operations are exact on checked safe integers; consistency and positivity are tested on the resulting rows, without tolerance. The ten-view control also checks every marginal of its surviving weight certificates.
 
-Run `node projection/coordinate-dropout-eight-check.cjs` from the repository root. Whether nine views suffice remains open here.
+Run `node projection/coordinate-dropout-eight-check.cjs` from the repository root. The [nine-view exclusion](coordinate-dropout-nine.md) closes the remaining gap: ten is the exact minimum.
 
 For terminology, the balance feasibility problem is a fractional perfect matching after normalizing the common marginal to one; see [Kühn, Osthus and Townsend](https://web.mat.bham.ac.uk/D.Kuehn/HypergraphMatchings3.pdf). The conclusion here concerns deletion of views and a particular whole-cube error guarantee.
