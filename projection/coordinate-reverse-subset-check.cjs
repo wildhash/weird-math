@@ -49,3 +49,53 @@ function grid(i,n){
 grid(0,10);
 if(checks!==97240) throw Error("incomplete grid");
 console.log({crossings, gridChecks:checks, certifiedMinimumTolerance:epsilons[0]});
+
+
+// Weighted clipping proof for the entire error curve, not only epsilon = 0.6.
+const s=[0,0,17,26,32];
+let fullCurveCrossings=0;
+for(let h=2;h<=4;h++) for(let j=2;j<=4;j++){
+  const D=h*j*(s[h]+s[j]), L=j*(h-1)*s[j], Q=(j*s[j])**2+j*(h*s[h])**2;
+  const c=13*D-25*L;
+  if(8*L>3*D||Q>D*D) throw Error("full curve intercept/slope");
+  if(h===4&&j===4){
+    if(8*L!==3*D||64*Q!==5*D*D) throw Error("uniform vertex");
+  } else if(c<0||c*c<169*Q) throw Error("full curve rational endpoint");
+  fullCurveCrossings++;
+}
+const F=e=>Math.max(e,(3+e*Math.sqrt(5))/8);
+const critical=3/(8-Math.sqrt(5));
+const es=[0,.1,1/(8*Math.sqrt(2)-3*Math.sqrt(5)),.25,.52,critical,.6,.79,1];
+if(critical<=13/25) throw Error("endpoint comparison");
+let fullCurveGrid=0;
+function weightedGrid(i,n){
+  if(i<7){for(let x=0;x<=n;x++){w[i]=x;weightedGrid(i+1,n-x);}return;}
+  w[7]=n;
+  const order=(offset)=>w.slice(offset,offset+4).sort((a,b)=>b-a);
+  const score=z=>34*z[1]+44*z[2]+50*z[3];
+  let a=order(0),b=order(4);
+  if(score(a)>score(b)) [a,b]=[b,a];
+  const omit=a[1]+a[2]+a[3];
+  const norm=Math.hypot(a[0],...b);
+  for(const e of es){
+    if(omit+e*norm>11*F(e)+1e-10) throw Error("weighted selection grid");
+    fullCurveGrid++;
+  }
+}
+weightedGrid(0,11);
+if(fullCurveGrid!==286416) throw Error("incomplete weighted grid");
+
+// Check exact balance at zero and a positive-noise perturbation of this schedule.
+const omits=[7,224,152,88,56];
+const multiplicities=[3,2,1,1,1];
+for(let a=0;a<8;a++)
+  if(omits.reduce((sum,mask,j)=>sum+((mask>>a)&1)*multiplicities[j],0)!==3)
+    throw Error("five-view zero-noise witness");
+const e=.1, z=Array(8).fill(1/8);
+z[0]+=.04; z[1]-=.04;
+const shifted=z.map((v,i)=>(1-.0001)*v+(i===0?.0001:0));
+if(!omits.every(mask=>{
+  const retained=shifted.filter((_,i)=>!(mask&(1<<i)));
+  return 1-retained.reduce((a,b)=>a+b,0)+e*Math.hypot(...retained)>F(e);
+})) throw Error("five-view positive-noise counterexample");
+console.log({fullCurveCrossings,fullCurveGrid,verifiedZeroNoiseViews:omits.length});
