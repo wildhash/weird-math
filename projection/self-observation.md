@@ -54,7 +54,9 @@ From the repository root:
 
 The standalone executable prints deterministic JSON with coverage, read
 counts, wrong claims, identity errors, release controls, and one actual
-probe journal. The comparison independently enumerates fixed masks;
+probe journal. The replay deliberately fails fast: the first violated
+assertion exits unsuccessfully with a `[replay]` diagnostic, and no normal
+JSON success report is emitted. The comparison independently enumerates fixed masks;
 the ground-truth label is read only by the harness, never the observer.
 
 | Fixture | Cases | Determinate | Max reads |
@@ -69,7 +71,9 @@ the ground-truth label is read only by the harness, never the observer.
 
 All 71,680 suite cases were executed in an isolated Node process with
 zero wrong determinate claim reports or identities. An additional 10,240
-release-time scope controls and 2,048 zero-budget controls passed. Counts
+release-time scope controls and 2,048 zero-budget controls passed. Seven
+additional controls exercise the valid and invalid coordinate/budget edges.
+Counts
 are exhaustive finite cases under the declared model, not execution time
 or an estimate of real SIS reliability. Same-source replica receipts and
 general fault-domain validation are outside this fixture.

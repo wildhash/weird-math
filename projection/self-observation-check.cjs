@@ -1,14 +1,17 @@
 "use strict";
 
 // Bounded mathematical fixture, not a runtime plugin. No IO or action capabilities.
-const N = 8, SELECTORS = [0, 1, 2];
+const SELECTORS = [0, 1, 2];
+const SELECTOR_COUNT = SELECTORS.length, N = 2 ** SELECTOR_COUNT;
+const COORDINATE_COUNT = SELECTOR_COUNT + N;
+const DEFAULT_BUDGET = SELECTOR_COUNT + 1;
 const sameScope = (a, b) => !!a && !!b &&
   a.generation === b.generation && a.request === b.request && a.contract === b.contract;
 
-function run(snapshot, {budget = 4, maxSelectorErrors = 0} = {}) {
+function run(snapshot, {budget = DEFAULT_BUDGET, maxSelectorErrors = 0} = {}) {
   // Snapshot is the toy measurement surface below. The error/availability
   // assumptions are fixed by the harness, never inferred from the model's answer.
-  if (!Number.isInteger(budget) || budget < 0 || budget > 11 ||
+  if (!Number.isInteger(budget) || budget < 0 || budget > COORDINATE_COUNT ||
       !Number.isInteger(maxSelectorErrors) || maxSelectorErrors < 0 || maxSelectorErrors > 1) {
     throw new RangeError("outside the bounded eight-worker experiment");
   }
@@ -32,11 +35,11 @@ function run(snapshot, {budget = 4, maxSelectorErrors = 0} = {}) {
   // receipts are seen the fully read selector cannot settle it; stop.
   const possibleReceipts = new Set();
   for (const i of compatible) {
-    attempt(3 + i);
-    if (seen.has(3 + i)) possibleReceipts.add(seen.get(3 + i));
+    attempt(SELECTOR_COUNT + i);
+    if (seen.has(SELECTOR_COUNT + i)) possibleReceipts.add(seen.get(SELECTOR_COUNT + i));
     if (possibleReceipts.size === 2) break;
   }
-  const complete = compatible.every(i => seen.has(3 + i));
+  const complete = compatible.every(i => seen.has(SELECTOR_COUNT + i));
   const verdict = complete && possibleReceipts.size === 1 ? [...possibleReceipts][0] : null;
   const identity = compatible.length === 1 ? compatible[0] : null;
   const report = {
@@ -51,7 +54,7 @@ function run(snapshot, {budget = 4, maxSelectorErrors = 0} = {}) {
 function fixture(x, opts = {}) {
   const expected = {generation: 1, request: "synthetic", contract: "v1"};
   let current = {...expected}, reads = 0;
-  const trueWorker = x & 7;
+  const trueWorker = x & (N - 1);
   const dropped = new Set(opts.drop || []);
   const stale = new Set(opts.stale || []);
   const mismatch = new Set(opts.wrongCoordinate || []);
@@ -60,11 +63,11 @@ function fixture(x, opts = {}) {
     knownUnavailable: [...dropped],
     scope: () => ({...current}),
     read(c) {
-      if (!Number.isInteger(c) || c < 0 || c > 10) throw new Error("out of fixture");
+      if (!Number.isInteger(c) || c < 0 || c >= COORDINATE_COUNT) throw new RangeError("out of fixture");
       if (opts.rotateOnRead === reads++) current.generation++;
       if (dropped.has(c)) return null;
-      const v = c < 3 ? ((trueWorker ^ flip) >> c) & 1 : (x >> c) & 1;
-      return {coordinate: mismatch.has(c) ? (c+1)%11 : c, value: stale.has(c) ? 1-v : v,
+      const v = c < SELECTOR_COUNT ? ((trueWorker ^ flip) >> c) & 1 : (x >> c) & 1;
+      return {coordinate: mismatch.has(c) ? (c+1)%COORDINATE_COUNT : c, value: stale.has(c) ? 1-v : v,
         scope: stale.has(c) ? {...expected, generation: 0} : {...current}};
     },
     release(scope, report) {
@@ -76,10 +79,34 @@ function fixture(x, opts = {}) {
   };
 }
 
-function assert(check, message) { if (!check) throw new Error(message); }
+// Fail fast: never publish the normal JSON report after a failed assertion.
+function assert(check, message) { if (!check) throw new Error(`[replay] ${message}`); }
+
+function throwsType(action, ErrorType) {
+  try { action(); } catch (error) { return error instanceof ErrorType; }
+  return false;
+}
 
 function replay() {
+  // The independent ground-truth oracle and expected counts below describe
+  // the fixed 3-selector/8-worker experiment, not a generic dimension sweep.
+  // If the model changes, review these expectations rather than silently
+  // deriving them from the code they judge.
+  assert(SELECTORS.join(",") === "0,1,2" && N === 8 && COORDINATE_COUNT === 11,
+    "fixed experiment layout changed; revisit independent oracle");
   const worlds = 2048, trueClaim = x => ((x >> (3+(x&7))) & 1);
+  // Exercise both inclusive valid and exclusive invalid read/budget bounds
+  // against the independent, explicitly fixed experiment coordinates.
+  const boundaryChecks = [
+    () => run(fixture(0), {budget:11}).verdict === 0,
+    () => throwsType(() => run(fixture(0), {budget:12}), RangeError),
+    () => throwsType(() => run(fixture(0), {budget:-1}), RangeError),
+    () => fixture(0).read(0).coordinate === 0,
+    () => fixture(0).read(10).coordinate === 10,
+    () => throwsType(() => fixture(0).read(11), RangeError),
+    () => throwsType(() => fixture(0).read(-1), RangeError),
+  ];
+  boundaryChecks.forEach((check, i) => assert(check(), "boundary control " + i));
   const scores = {};
   // Declaration of the full class and budgets is fixed before running.
   const suites = [
@@ -97,7 +124,7 @@ function replay() {
       let count=0;
       for (let x=0;x<worlds;x++) {
         const opt = config.kind==="flip" ? {flipSelector:variant} :
-          config.kind==="combined" ? {drop:[variant], flipSelector:1<<((variant+1)%3)} :
+          config.kind==="combined" ? {drop:[variant], flipSelector:1<<((variant+1)%SELECTOR_COUNT)} :
           config.kind ? {[config.kind]:[variant]} : {};
         const out = run(fixture(x,opt), {budget,maxSelectorErrors:config.f??0});
         s.cases++;s.probes+=out.probes;s.maxReads=Math.max(s.maxReads,out.probes);
@@ -144,7 +171,7 @@ function replay() {
   // Verify a particular pair of equal visible replies never names an ambiguous worker.
   const same=run(fixture(2040,{drop:[0]}));
   assert(same.verdict===1&&same.identity===null,"claim is not identity");
-  return {scores,releaseControls:guarded,zeroBudget:worlds,fixedMasks:masks,
+  return {scores,releaseControls:guarded,zeroBudget:worlds,boundaryControls:boundaryChecks.length,fixedMasks:masks,
     bestFixedFourReads:bestFixed,example:run(fixture(2040,{drop:[0]}))};
 }
 
