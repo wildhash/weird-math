@@ -37,4 +37,4 @@ In particular, three views can give three different center gaps: {12,23,34} give
 
 ## Replay
 
-Run `node coordinate-view-families-check.cjs`. It certifies the optimal center distance for all 63 families using an integer-scaled candidate and its supporting direction. It also checks 813 allowed-loss cases against the complementary-pair criterion. The general proof is independent of the enumeration. No novelty claim.
+Run `node projection/coordinate-view-families-check.cjs`. It certifies the optimal center distance for all 63 families using an integer-scaled candidate and its supporting direction. It also checks 813 allowed-loss cases against the complementary-pair criterion. The general proof is independent of the enumeration. No novelty claim.

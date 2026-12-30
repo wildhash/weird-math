@@ -50,4 +50,4 @@ If m≥1, the bracket is nondecreasing. While it is negative the expression is n
 
 ## Replay and context
 
-Run `node coordinate-noise-threshold-check.cjs`. It checks 9,720 direction/size controls through dimension 10 and 1,536 unequal-tolerance clipping controls, plus 126,720 sorted-normal and 168,201 reduced-normal tests through dimension 45. These checks corroborate the proof, not replace it. See [Gardner, Kiderlen and Milanfar](https://arxiv.org/abs/math/0608011) for related support-function tomography. No literature-priority claim.
+Run `node projection/coordinate-noise-threshold-check.cjs`. It checks 9,720 direction/size controls through dimension 10 and 1,536 unequal-tolerance clipping controls, plus 126,720 sorted-normal and 168,201 reduced-normal tests through dimension 45. These checks corroborate the proof, not replace it. See [Gardner, Kiderlen and Milanfar](https://arxiv.org/abs/math/0608011) for related support-function tomography. No literature-priority claim.

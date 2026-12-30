@@ -99,3 +99,45 @@ if(!omits.every(mask=>{
   return 1-retained.reduce((a,b)=>a+b,0)+e*Math.hypot(...retained)>F(e);
 })) throw Error("five-view positive-noise counterexample");
 console.log({fullCurveCrossings,fullCurveGrid,verifiedZeroNoiseViews:omits.length});
+
+// Retained shadow ℓ_p uses the conjugate norm in its support allowance.
+// The rank argument excludes p=1 and p=Infinity.
+let dualSupportChecks=0, dualDerivativeChecks=0, wrongExponentControls=0;
+for(let d=3;d<=12;d++)for(let k=2;k<d;k++)
+  for(const p of [1.25,1.5,2,3,4,5])for(const eps of [.125,.6,1]){
+    const q=p/(p-1);
+    const sum=a=>a.reduce((v,x)=>v+x,0);
+    const norm=(a,r)=>sum(a.map(x=>Math.abs(x)**r))**(1/r);
+    const u=Array(d).fill(1/d);
+    const t=Array(d).fill(0);
+    t[0]=1; t[k]=-1; // unit retained-sum change, zero total
+    const allowance=v=>{
+      const visible=v.slice(0,k);
+      return sum(v.slice(k))+eps*norm(visible,q);
+    };
+    // A nonuniform strictly positive normal, normalized in ambient dual ℓ1.
+    const a=u.map((x,i)=>x+.25/d*t[i]);
+    const visible=a.slice(0,k);
+    const dual=norm(visible,q);
+    const lift=visible.map(x=>eps*(x/dual)**(q-1));
+    const achieved=sum(visible.map((x,i)=>x*lift[i]));
+    if(Math.abs(norm(lift,p)-eps)>1e-12 ||
+       Math.abs(achieved-eps*dual)>1e-12 ||
+       lift.some(x=>x<0||x>1+1e-12))
+      throw Error("dual support witness");
+    dualSupportChecks++;
+    const h=1e-6;
+    const difference=(allowance(u.map((x,i)=>x+h*t[i]))-
+      allowance(u.map((x,i)=>x-h*t[i])))/(2*h);
+    const expected=-1+eps*k**(-1/p);
+    if(Math.abs(difference-expected)>1e-8)throw Error("dual derivative");
+    dualDerivativeChecks++;
+    if(p!==2){
+      const before=-1+eps*k**(1/p-1);
+      if(Math.abs(difference-before)<1e-4)throw Error("wrong exponent not distinguished");
+      wrongExponentControls++;
+    }
+  }
+if(dualSupportChecks!==990||dualDerivativeChecks!==990||wrongExponentControls!==825)
+  throw Error("incomplete dual-norm controls");
+console.log({dualSupportChecks,dualDerivativeChecks,wrongExponentControls});
