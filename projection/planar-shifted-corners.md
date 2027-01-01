@@ -69,10 +69,57 @@ Finally h=t+e(1−1/(c−a))>t because c−a>1, while u<t.
 This proves strict improvement. The leading small-noise coefficient
 is unchanged since u/e tends to 1+√3.
 
+## A tolerance-dependent translation improves this again
+
+The shared shift need not have ambient length at most e. Only its four
+**projected** lengths matter. For every e in the same positive feasible
+range, keep q and translate the surviving vertices instead by
+
+    k = min(2e, 8/25),  w = √(1−k²/3),  b = ke,  z = we,
+    s = (b,z,b,b).
+
+Here 0.98 < w ≤ 1. The four squared projected lengths divided by e² are
+
+    k²+(w+2k)²/3,   w²+k²/3,   k²+w²/3,   k²+(2k−w)²/3.
+
+The first is at most (8/25)²+(41/25)²/3 = 1873/1875 < 1.
+The second equals 1; the others are below 1 since |2k−w| ≤ 1.
+Hence the preceding projection proof still applies.
+
+Write B=2e−a, u₀=(Q−e)/(1+B) for the one-axis slope, and now set
+
+    u = (Q−z)/(1+B+3b),   h = Q−Bu = z+(1+3b)u.
+
+Then u < u₀: equivalently e−z < 3bu₀, which follows from
+1−w=k²/(3(1+w)), k≤2e and u₀>e (since Q−e>2.5e and 1+B≤1.5).
+So h increases strictly while the normal length decreases.
+The same supporting plane argument with n=(u,1,u,u) applies since
+0<u<u₀<1. In particular even the plane bound strictly improves the
+one-axis result.
+
+In fact it is again the exact origin distance for this hull. With
+D=1+3u² and p=hn/D, the proposed weights are
+
+    λ=(p₁−z)/(Q−z),   wᵢ=pᵢ−b−λ(qᵢ−b)  for i=0,2,3.
+
+They reconstruct p after subtracting s; dotting with n as before
+gives sum one. For positivity, Dλ=(1+3b−3zu)/(1+B+3b) lies
+strictly between 0 and 1. Also u>2.5e/1.74>1.4e since b≤0.08.
+Thus
+
+    D wᵢ = u²+uz − [(1−Dλ)b + Dλ qᵢ] > 0:
+
+the first two terms sum to more than 1.4(1.4+0.98)e², whereas
+b≤2e² and qᵢ≤a<4e²/√3 by t=e(2+r)/c<4e.
+Therefore the distance is h/√D, approximately 0.4604968374 at e=1/6.
+This explicit improved lower bound is not an optimality claim.
+The same argument works for every 0<k≤min(2e,8/25), so even
+arbitrarily small such tilts improve the one-axis shift at fixed e.
+
 ## Replay
 
 Run `node projection/planar-shifted-corners-check.cjs` from the repo root.
 The grid stops at 0.2324, inside the feasible interval, rather than
 using a rounded endpoint as a certified lower bound. The numerical
-checks cover both directions of projection, support, weights, foot
+checks exercise both shifts and cover both directions of projection, support, weights, foot
 and improvement. The inequalities above, not sampling, prove the claim.
