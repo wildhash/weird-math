@@ -17,6 +17,12 @@ const WEIGHT_TOLERANCE = 1e-14;
 const BISECTION_STEPS = 52;
 const FEASIBLE_SAMPLES = 1024;
 const REJECTED_SAMPLES = 128;
+// Bisection bracket for the feasibility endpoint: view 3 is satisfied at the
+// lower bound and violated at the upper bound (checked in findEndpoint).
+const ENDPOINT_BRACKET_LOW = 1 / 6;
+const ENDPOINT_BRACKET_HIGH = 1 / 4;
+// Comparison point shared with planar-finite-inward.md.
+const REFERENCE_EPSILON = 1 / 6;
 const CUBE_VERTICES = Array.from({ length: 16 }, (_, mask) =>
   AXES.map(axis => mask >> axis & 1)
 );
@@ -40,8 +46,8 @@ function viewThreeExcess([a, Q, negativeEpsilon]) {
 }
 
 function findEndpoint() {
-  let low = 1 / 6;
-  let high = 1 / 4;
+  let low = ENDPOINT_BRACKET_LOW;
+  let high = ENDPOINT_BRACKET_HIGH;
   const lowExcess = viewThreeExcess(witness(low).replacement);
   const highExcess = viewThreeExcess(witness(high).replacement);
   if (!(lowExcess <= 1 && highExcess > 1)) {
@@ -73,6 +79,46 @@ const dot = (left, right) =>
 function assertApprox(label, epsilon, actual, expected, tolerance = DISTANCE_TOLERANCE) {
   if (!(Math.abs(actual - expected) <= tolerance)) {
     throw Error(`${label} at epsilon=${epsilon}: actual=${actual}, expected=${expected}, tolerance=${tolerance}`);
+  }
+}
+
+// All surviving cube vertices project inside the cube rectangle. Only
+// replacement q can create outward error, measured by distance to the
+// rectangle. Pure measurement: no feasibility assertions, so it is safe to
+// call for tolerances past the endpoint.
+function viewDistances(replacement) {
+  return AXES.map(view => {
+    const projectedCorners = CUBE_VERTICES.map(corner => project(corner, view));
+    const [anchor, secondary] = project(replacement, view);
+    const lower = Math.min(...projectedCorners.map(point => point[1]));
+    const upper = Math.max(...projectedCorners.map(point => point[1]));
+    return Math.hypot(
+      positivePart(-anchor) + positivePart(anchor - 1),
+      positivePart(lower - secondary) + positivePart(secondary - upper)
+    );
+  });
+}
+
+function projectedError(epsilon) {
+  return Math.max(...viewDistances(witness(epsilon).replacement));
+}
+
+// In the reverse direction only the deleted origin needs a lift.
+function assertDeletedOriginLifts(epsilon, replacement) {
+  for (const view of AXES) {
+    if (view === 0) {
+      const [anchor, secondary] = project(replacement, view);
+      assertApprox('Approximate deleted-origin lift in view 0', epsilon,
+        Math.hypot(anchor, secondary), epsilon);
+    } else {
+      // Exact equality is intentional: on cube vertices the anchor and
+      // signed sum are integers, and 0/sqrt(3) is exactly 0 in floating point.
+      const projectedCorners = CUBE_VERTICES.map(corner => project(corner, view));
+      const hasOriginLift = projectedCorners.slice(1).some(([x, y]) => x === 0 && y === 0);
+      if (!hasOriginLift) {
+        throw Error(`Deleted-origin lift missing at epsilon=${epsilon}, view=${view}: projected nonzero corners=${JSON.stringify(projectedCorners.slice(1))}`);
+      }
+    }
   }
 }
 
@@ -112,30 +158,8 @@ function check(epsilon) {
     }
   }
 
-  // All surviving cube vertices project inside the cube rectangle. Only
-  // replacement q can create outward error, measured by distance to the
-  // rectangle. In the reverse direction only the deleted origin needs a lift.
-  const distances = AXES.map(view => {
-    const projectedCorners = CUBE_VERTICES.map(corner => project(corner, view));
-    const [anchor, secondary] = project(replacement, view);
-    if (view === 0) {
-      assertApprox('Approximate deleted-origin lift in view 0', epsilon,
-        Math.hypot(anchor, secondary), epsilon);
-    } else {
-      // Exact equality is intentional: on cube vertices the anchor and
-      // signed sum are integers, and 0/sqrt(3) is exactly 0 in floating point.
-      const hasOriginLift = projectedCorners.slice(1).some(([x, y]) => x === 0 && y === 0);
-      if (!hasOriginLift) {
-        throw Error(`Deleted-origin lift missing at epsilon=${epsilon}, view=${view}: projected nonzero corners=${JSON.stringify(projectedCorners.slice(1))}`);
-      }
-    }
-    const lower = Math.min(...projectedCorners.map(point => point[1]));
-    const upper = Math.max(...projectedCorners.map(point => point[1]));
-    return Math.hypot(
-      positivePart(-anchor) + positivePart(anchor - 1),
-      positivePart(lower - secondary) + positivePart(secondary - upper)
-    );
-  });
+  assertDeletedOriginLifts(epsilon, replacement);
+  const distances = viewDistances(replacement);
 
   const inwardDistance = t / Math.sqrt(normalSquared);
   const oldTilt = OLD_WITNESS_SCALE * epsilon / (1 + 2 * epsilon);
@@ -153,13 +177,14 @@ function replay() {
     assertApprox('Feasible projected error', epsilon, check(epsilon)[0], epsilon);
   }
   for (let sample = 1; sample <= REJECTED_SAMPLES; sample++) {
-    const epsilon = endpoint + (1 / 4 - endpoint) * sample / REJECTED_SAMPLES;
-    const projectedError = check(epsilon)[0];
-    if (!(projectedError > epsilon)) {
-      throw Error(`Expected rejected witness at epsilon=${epsilon}: projected error=${projectedError}, required > ${epsilon}`);
+    const epsilon = endpoint + (ENDPOINT_BRACKET_HIGH - endpoint) * sample / REJECTED_SAMPLES;
+    // Measure only: the feasibility invariants in check() need not hold here.
+    const error = projectedError(epsilon);
+    if (!(error > epsilon)) {
+      throw Error(`Expected rejected witness at epsilon=${epsilon}: projected error=${error}, required > ${epsilon}`);
     }
   }
-  return { endpoint, atOneSixth: check(1 / 6), atEndpoint: check(endpoint) };
+  return { endpoint, atOneSixth: check(REFERENCE_EPSILON), atEndpoint: check(endpoint) };
 }
 
 // Standalone CLI by design: stdout contains the numeric summary, and an
