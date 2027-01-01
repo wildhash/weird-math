@@ -16,13 +16,14 @@
 //   6. distance: |foot| matches the new inward distance, which beats the
 //      unshifted witness; compare() then checks the tilt beats the axis shift.
 //
-// Provenance: VIEW_SIGN_MASKS are the four projections of
-// planar-finite-inward-check.cjs (bit j negates non-anchor coordinate j in the
-// second row). REFERENCE = 1/6 is the comparison point used there. GRID_END
-// stays just inside the analytic endpoint 0.23241823... computed by that
-// replay. The tolerance is a small multiple of machine epsilon scaled by the
-// largest coordinate size (c = 1 + 2*epsilon); observed equality errors on the
-// grid are at most 3 ulp, so 64 ulp leaves headroom without hiding real drift.
+// Provenance: VIEW_SIGN_MASKS match M in planar-inner-noise-check.cjs (bit j
+// negates non-anchor coordinate j in the second row). REFERENCE = 1/6 and the
+// analytic endpoint 0.23241823... come from the earlier checker, pinned at:
+// https://github.com/wildhash/weird-math/blob/afc2577e06b7c640d7ca3f380f9e32c87b5cd121/projection/planar-finite-inward-check.cjs
+// GRID_END stays just inside that endpoint. The tolerance is a small multiple
+// of machine epsilon scaled by the largest coordinate size (c = 1 + 2*epsilon);
+// observed equality errors on the grid are at most 3 ulp, so 64 ulp leaves
+// headroom without hiding real drift.
 const GRID_SIZE = 2048;
 const GRID_END = 0.2324; // inside the analytic endpoint
 const REFERENCE = 1/6; // shared comparison with the earlier family
