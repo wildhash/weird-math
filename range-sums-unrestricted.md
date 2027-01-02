@@ -1,19 +1,36 @@
-# Minimum degrees at range sums 2p and 3p
+# Small range sums over prime fields
 
-Let $p$ be an odd prime, $m=(p-1)/2$, $f(x)=[P(x)]\in\{0,\ldots,p-1\}$ and $R(P)=\sum_x f(x)$. Degrees are reduced. Write $\chi$ for the quadratic character with integer values $0,\pm1$.
+**Will Wild, independent researcher** · Research draft for review
 
-**Result.** For all sufficiently large primes the minimum nonconstant degree at $R(P)=2p$ is $m-1$. At $R(P)=3p$ it is $m-2$. The argument starts from the values of an arbitrary polynomial. For every fixed $k\ge2$ it gives the unrestricted lower bound $m-O_k(\sqrt p)$ at $R(P)=kp$.
+Evaluate a polynomial $P$ at all $p$ inputs of a prime field, represent each output by its least integer in $[0,p-1]$, and add with multiplicity. Write $f(x)=[P(x)]$, $R(P)=\sum_x f(x)$ and $m=(p-1)/2$. We use the reduced degree and the quadratic character $\chi$ with integer values $0,\pm1$.
 
-The minimizers, with distinct nodes and parameters in the prime field, are
+**Claim.** Let $k\ge2$ be an integer and $p>\exp(64k)$ prime. If $P$ is nonconstant and $R(P)=kp$, then
 
-- $k=2$ — $2+(X-a)^m-(X-b)^m$ and $1+((X-a)^m-(X-b)^m)/2$, allowing $a,b$ to swap.
+$$
+\deg P\ge m-k+1.
+$$
+
+In degree at most $m$ we derive a representation by at most $k$ shifted powers. The [coefficient criterion and equality proof](range-sums.md) then apply. At $k=2$ both families below attain the bound. For $k\ge3$ equality is possible precisely for $p\equiv\pm1\pmod{2(k-1)}$. The size condition is sufficient and very conservative. The [exception at 13](range-sums.md#checks-and-limits) shows why a size hypothesis matters.
+
+## The four-shift case
+
+For $k=4$ every prime above three is $\pm1$ modulo six. Thus the minimum for sufficiently large primes is $(p-7)/2$. Write $H_c=(X-c)^m$. All minimizers are
+
+$$
+3+\frac{\sigma}{2}\big(H_{\beta+2h}-2H_{\beta+h}+2H_{\beta-h}-H_{\beta-2h}\big),
+\qquad h\ne0,\quad \sigma=\pm1.
+$$
+
+For nodes $2,1,-1,-2$ and weights $1,-2,2,-1$ the first three moments vanish and the cubic moment is $12$. The two odd weights each add $p/2$ to the integer sum of the rational lift. This construction works for $p>16$. The lower bound for arbitrary polynomials takes more work.
+
+For comparison, the earlier cases have the following minimizers for sufficiently large primes.
+
+- $k=2$ — $2+(X-a)^m-(X-b)^m$ and $1+((X-a)^m-(X-b)^m)/2$, with distinct $a,b$ in either order.
 - $k=3$ — $2\pm((X-a-h)^m-2(X-a)^m+(X-a+h)^m)/2$ with $h\ne0$.
-
-These are asymptotic statements. At $p=13$ there is a degree-four polynomial of sum $26$, below $m-1=5$. See the [example and bounded-shift theorem](range-sums.md).
 
 ## Recover a short expansion
 
-Assume $\deg P\le m$ and $R(P)=kp$. All implicit constants can depend on fixed $k$. Let $M_{xa}=\chi(x-a)$ and $J$ be the all-ones matrix. Both row and column sums of $M$ vanish, and
+Assume $\deg P\le m$ and $R(P)=kp$. Write $\mathbb E$ for a uniform mean. Let $M_{xa}=\chi(x-a)$ and $J$ be the all-ones matrix. Both row and column sums of $M$ vanish, and
 
 $$
 MM^\top=M^\top M=pI-J.
@@ -29,108 +46,145 @@ $$
 \left|\prod_x\cos\theta_x\right|\ge1-T/p-Te^T/\sqrt p.
 $$
 
-Let $b_x$ be the nearest integer to $2f(x)/p$ and $u_x=f(x)/p-b_x/2$. Then $b_x\in\{0,1,2\}$, $\sum b_x\le4k$, and $|u_x|\le\min(1/4,f(x)/p)$. The bound $|\cos(2\pi u)|\le\exp(-8u^2)$ for $|u|\le1/4$ gives $\sum u_x^2=O_k(p^{-1/2})$.
+Let $b_x$ be the nearest integer to $2f(x)/p$ and $u_x=f(x)/p-b_x/2$. Then $b_x\in\{0,1,2\}$, $\sum b_x\le4k$, and $|u_x|\le\min(1/4,f(x)/p)$. The bound $|\cos(2\pi u)|\le\exp(-8u^2)$ for $|u|\le1/4$ gives $8\sum u_x^2\le-\log(1-\epsilon)\le2\epsilon$ for $\epsilon=T/p+Te^T/\sqrt p<1/2$.
 
-The coordinates of $D=2M^\top u=2h-M^\top b$ have a common fractional part. Subtract its representative in $(-1/2,1/2)$ from every entry to get integers $d_a$. There are no ties since the denominator divides $p$. We have $|d_a|\le2|D_a|\le4k$ and
+The coordinates of $Z=2M^\top u=2h-M^\top b$ have a common fractional part. Subtract its representative in $(-1/2,1/2)$ from every entry to get integers $d_a$. There are no ties since the denominator divides $p$. We have $|d_a|\le2|Z_a|\le4k$ and
 
 $$
-t=\#\{a:d_a\ne0\}\le\sum_a d_a^2\le16p\sum_x u_x^2=O_k(\sqrt p).
+D=\sum_a|d_a|\le\sum_a d_a^2\le16p\sum_x u_x^2\le4p\epsilon\le e^{10k}\sqrt p.
 $$
 
-Writing $A_a=d_a/2$, $K=k-\sum b_x/2$, $S=MA$, the matrix identity gives the exact real equality
+Here $4(T+Te^T)\le56k e^{7k}\le e^{10k}$ and $D/p<e^{-22k}$. Writing $A_a=d_a/2$, $K=k-\sum b_x/2$, $S=MA$, the matrix identity gives the exact real equality
 
 $$
 f(x)=p b_x/2+K+S(x).
 $$
 
-Twice this identity modulo two shows $d_x-b_x$ has constant parity. It is even since both vanish somewhere for large $p$. Thus only $O_k(1)$ nonzero $A_a$ can be strictly half-integral. Reducing in the field gives $P=K+\sum_a A_a(X-a)^m$. The [Vandermonde argument](range-sums.md#step-3-bound-cancellation) gives $\deg P\ge m-t+1$ for nonconstant $P$. Any competing expansion with at most $t$ shifts differs on at most $2t\le m$ nodes, so the same argument forces equality of the field coefficients. This proves the general bound since higher degrees already satisfy it.
+Twice this identity modulo two shows $d_x-b_x$ has constant parity, since $\chi(x-a)$ is odd except at $x=a$. Both vanish somewhere because $D+4k<p$. Hence $d_x\equiv b_x\pmod 2$. Reduction gives $P=K+\sum_a A_a(X-a)^m$. This is already the shortest representation. Any other representation of at most this length differs on at most $2D\le m$ nodes and the [Vandermonde argument](range-sums.md#step-3-bound-cancellation) forces equality of all coefficients.
 
-## A gap in the number of shifts
+## The weighted estimate
 
-Write $\mathbb E$ for the uniform mean, $H=\sum|A_a|\asymp_k t$, $V=\mathbb E S^2$. Then
-
-$$
-V=\sum_a A_a^2-(\sum_a A_a)^2/p\ge(1-t/p)\sum_a A_a^2\gg t.
-$$
-
-Since $S=pu-K$, $\mathbb E|S|\le2k$. Outside $E=\{x:b_x\ne0\}$, $S\ge-k$. Globally $|S|\le H$. The mean of a product of three shifts has magnitude at most $2/\sqrt p$ by Weil for distinct shifts. With a repeated shift the absolute sum is at most one. Hence $|\mathbb E S^3|\le2H^3/\sqrt p$. Cauchy–Schwarz gives
+Let $U$ be a nonempty subset of the field, with signs $\sigma_a$ and positive integer weights $w_a$. Set $w_x=0$ off $U$. Define
 
 $$
-V^2\le\mathbb E|S|\ \mathbb E|S|^3
-\le2k(2H^3/\sqrt p+2k^3+8kH^3/p).
+D=\sum_a w_a,\qquad Q=\sum_a w_a^2,\qquad Y(x)=\sum_{a\in U}\sigma_aw_a\chi(x-a).
 $$
 
-It follows that $t^2\ll_k1+t^3/\sqrt p$. Either $t$ stays bounded in terms of $k$, in which case the [bounded-shift theorem](range-sums.md) forces $t\le k$, or $t\asymp_k\sqrt p$.
+Write $r_x$ for the minimum total weight of disagreements between $\sigma_a\chi(x-a)$ and a common sign $\eta=\pm1$, counting a zero against either choice. Write $z_+=\max(z,0)$.
 
-## A Wronskian estimate allowing errors
-
-Let $U$ have $2\le t\le m$ distinct elements and prescribe signs $\sigma_a=\pm1$. For each $x$ let $r_x$ be the smaller of the two disagreement counts between $\sigma_a\chi(x-a)$ and a common sign $\eta=\pm1$. A zero disagrees with both. For every integer $1\le L\le t/2$, writing $z_+=\max(z,0)$,
+**Lemma 5.1.** If $D\le m$ and $1\le L<D/2$ is an integer, put $v=D-2L$. Then
 
 $$
-\sum_x (L-r_x)_+(t-L-r_x)_+\le L(m+t-2L).
+\sum_x(L-r_x)_+(D-L-r_x)_+\le L(m+v)+\frac p4(Q-D).
 $$
 
-**Proof.** Put $N=t-L-1$ and $\lambda_a=1/\prod_{b\in U\setminus\{a\}}(a-b)$. Lagrange interpolation gives $\sum_a\lambda_a R(a)=0$ for $\deg R\le t-2$. Consider the space of polynomials
+**Proof.** Take $N=D-L-1$, $n=m+N$ and $G(T)=\prod_a(T-a)^{w_a}$. For $\deg q<L$ form a rational function by taking the coefficient of $(T-a)^{-1}$ in the entire product inside each residue.
 
 $$
-F_q(X)=\sum_{a\in U}\lambda_a\sigma_a q(a)(X-a)^{m+N},\qquad \deg q<L.
+F_q(X)=\sum_a\sigma_a\operatorname{Res}_{T=a}
+\left[\frac{q(T)(X-T)^n}{G(T)}
+\left(1-\frac{T-a}{X^p-a}\right)^{-m}\right].
 $$
 
-It has dimension $L$. The top $t$ coefficients determine the weights by Vandermonde since $t-1\le m+N<p$, and the values of $q$ determine $q$.
+**At infinity.** Since $D-1\le n<p$, only the constant term of the last factor contributes to the polynomial part in $X$. Its leading $D$ coefficient slots give, up to nonzero binomial factors, the sums of the signed residues of $T^j q(T)/G(T)$ for $0\le j<D$. If $q\ne0$, take a node with $h=\operatorname{ord}_a q<w_a$. A polynomial of degree below $D$ congruent to $(T-a)^{w_a-1-h}$ modulo $(T-a)^{w_a}$ and to zero modulo the other node powers exists by the Chinese remainder theorem. In place of $T^j$ it gives one nonzero residue. Thus the polynomial parts are independent for a basis of $q$'s.
 
-Fix $x$, choose the better sign $\eta$ and impose $q(a)=0$ at the $r_x$ bad nodes. This leaves dimension at least $s=(L-r_x)_+$. For $0\le j\le N$ the coefficient of $Z^j$ in $F_q(x+Z)$ equals
-
-$$
-\eta\binom{m+N}{j}\sum_{a\in U}\lambda_a q(a)(x-a)^{N-j}=0.
-$$
-
-Indeed the exponent $m$ supplies the prescribed sign at good nodes, and $L-1+N=t-2$.
-
-Take the Wronskian of a basis using derivative orders $0,\ldots,L-1$. Changing basis only rescales it. Choose distinct leading degrees below $p$. Their falling-factorial determinant is a nonzero Vandermonde determinant, so the Wronskian is nonzero and has degree at most $L(m+N)-2\binom L2=L(m+t-2L)$. At each $x$, choose a basis with distinct local vanishing orders. At least $s$ of them are at least $N+1=t-L$. Their sum together with the remaining orders is at least $\binom{L-s}2+s(t-L)+\binom s2$. The derivatives lose at most $\binom L2$ in each term. The local order is therefore at least $s(t-2L+s)$. Summation proves the estimate.
-
-### Signed sums have growing mean absolute value
-
-For $t\le C\sqrt p$, $Y(x)=\sum_{a\in U}\sigma_a\chi(x-a)$ satisfies $\mathbb E|Y|\gg_C\log(2t)$ for sufficiently large $p$. To see this, set $v=t-2L$. Off $U$ four times the Wronskian summand equals $(Y^2-v^2)_+$. At nodes replace $|Y|$ by $(|Y|-1)_+$, costing at most $2t^2$ in total. Since $\sum Y^2=pt-(\sum\sigma_a)^2$,
+Let $W$ be the Wronskian of that basis of functions, with ordinary derivative orders $0,\ldots,L-1$. A constant basis change only rescales it. Choose distinct leading degrees $e_i\le n<p$. Their falling factorials give a nonzero Vandermonde determinant. Hence $W\ne0$ and
 
 $$
-\sum_x\min(Y(x)^2,v^2)\ge pt-3t^2-4L(m+v)\ge pv-5t^2 .
+-\operatorname{ord}_\infty W=\sum_i e_i-\binom L2\le Ln-2\binom L2=L(m+v).
 $$
 
-Take $v=2^j+(t\bmod 2)$ for $j\ge1$ and $10(C^2+1)\le v\le t/2$. Each such scale contributes at least $1/2$ to the mean after dividing by $v$. At each $x$, $\sum_v\min(Y^2/v,v)=O(|Y|)$ by geometric summation on either side of $|Y|$. For bounded $t$ use $\mathbb E|Y|\ge\mathbb E Y^2/t\ge1-t/p$.
-
-Consequently in the large branch at least two integer magnitudes of $A_a$ occur on a positive fraction of the support each. Indeed, let $\lambda$ be the most frequent magnitude and $h$ count the other nonzero weights. If $h\le t/2$, write $S=\lambda Y+Z$ with $Y$ the signed sum on $t-h$ nodes. Orthogonality gives $\mathbb E Z^2=O_k(h)$. Thus at the above scales for $t-h$ nodes,
+**Forced zeros.** Fix $x$ and a minimizing sign. Require $q$ to vanish to order at least $w_a$ at each bad node. This leaves dimension $g=(L-r_x)_+$. All bad summands then vanish identically, including the one at $a=x$ if present. At a good node substitute $X=x+Z$. Through order $N<p$ we may replace $X^p-a$ by $x-a$. At order $0\le j\le N$, the factor $(x-T)^m$ cancels against the correction factor, leaving $(x-a)^m=\chi(x-a)$. Consequently
 
 $$
-v/2\le\mathbb E\min(Y^2,v^2)\ll_k\mathbb E\min(S^2,v^2)+h .
+[Z^j]F_q(x+Z)=\eta\binom nj\sum_a\operatorname{Res}_{T=a}
+\frac{q(T)(x-T)^{N-j}}{G(T)}=0.
 $$
 
-At $v\ge C_k(1+h)$ for large enough $C_k$, each scale contributes $\gg_k1$ to $\mathbb E\min(S^2/v,v)$. The bounded mean of $|S|$ forces $t/(1+h)$ bounded. Hence $h\gg_k t$, which also holds when $h>t/2$. There are only boundedly many magnitudes and boundedly many strictly half-integral sites.
+The numerator has degree at most $D-2$, so the sum is zero by partial fractions at infinity. Thus these $g$ functions have order at least $D-L$.
 
-## Ruling out the large branch
+### Zeros and poles at the same input
 
-We prove $t\le2$ for $k=2$ through degree $m$, and $t\le3$ for $k=3$ below degree $m$. Suppose otherwise along primes tending to infinity. Then $t\asymp\sqrt p$. Let $U$ be the support of $A$. Off $E\cup U$ put $v_x=\min(f(x),3)$ and elsewhere set $v_x=0$.
-
-**Baseline.** We claim $\sum v_x\ge(K-1)p-O(\sqrt p)$. This is immediate for $K\le1$. If $\deg P<m$ then $\sum d_a=0$ in the field and hence in the integers by the support bound. Thus $\sum b_x$ is even and $K$ integral in that case.
-
-- For $k=2$, $K=2$ gives integer weights and constant parity off $U$. Odd parity gives at least one per site. Even parity gives at least two on $p-m-O(\sqrt p)$ sites by the root bound for $P$. For $K=3/2$ there is one odd $d_a$. Its character switches the parity, giving at least one on $p/2-O(\sqrt p)$ sites.
-- For $k=3$ and degree below $m$, $K=3$ gives odd parity off $U$ since $\sum A_a=0$. At most $m$ sites have $f=1$ by the root bound for $P-1$, so $\sum v_x\ge2p-O(\sqrt p)$.
-- For $k=3$, $K=2$ gives one $b_x=2$ or two equal to one. The former has even parity off $E\cup U$. In the latter case subtract $1/2$ from each of the two half-integral weights at $a,b$. The remaining integer weights sum to $-1$, so off the excluded sites $f$ has the parity of $Q=1+(\chi(x-a)+\chi(x-b))/2$. The frequencies of $0,1,2$ for $Q$ away from the nodes are $1/4,1/2,1/4$ up to $O(1/p)$ by character orthogonality. The parity minimum contributes $p/2-O(\sqrt p)$. Among the $3p/4-O(\sqrt p)$ sites with $Q=0,1$, at most $m$ can have $f=Q$ since $Q$ has leading coefficient one in degree $m$. Each remaining site adds at least two beyond parity, proving the claim.
-
-**Forced magnitudes.** Put $w_x=f(x)-v_x$ off $E$ and zero on $E$. Then $w_x\ge0$ and $\sum w_x\le p+O(\sqrt p)$ by the baseline and $\sum(K+S)=Kp$. The $O(1)$ omitted sites have $|S|=O(\sqrt p)$. Since $v$ is bounded and $\sum |S|\le2kp$,
+We need the following inequality even when $x$ is a node.
 
 $$
-p\sum A_a^2+O(p)=\sum S^2+O(p)=\sum w_x S(x)
-\le H(p+O(\sqrt p)).
+\operatorname{ord}_x W\ge g(v+g)-\frac p4w_x(w_x-1).
 $$
 
-Only boundedly many weights are strictly half-integral, so their total contribution to $\sum_a(A_a^2-|A_a|)$ is bounded. The last display bounds this sum from above, and every integer magnitude above one contributes at least two. All but boundedly many nonzero weights therefore have magnitude one, contradicting the requirement of two frequent magnitudes. This proves the claimed shift bounds.
+Start the basis with the $g$ functions just obtained. At $x=a\in U$ write $w=w_a$ and $G_a=G/(T-a)^w$. Split each column into the local $a$ term and the remaining regular part. The local term is $\sigma_a\sum_{i=0}^{w-1} c_i(q)B_i(X)$ where
 
-The [bounded-shift classification](range-sums.md) now gives both minima. At $k=2$, vanishing of the top coefficient forces opposite weights $d=\pm1$ or $\pm2$. At $k=3$ every odd prime is $\pm1$ modulo four, so the three equally spaced Chebyshev nodes are available.
+$$
+c_i(q)=[z^{w-1-i}]\frac{q(a+z)}{G_a(a+z)},\qquad
+B_i(X)=\sum_{h=0}^i(-1)^h\binom nh\binom{m+i-h-1}{i-h}(X-a)^{n-h-p(i-h)}.
+$$
 
-## What remains
+This uses $X^p-a=(X-a)^p$. Expand the determinant by columns. Choose $s$ local columns among the last $L-g$, then one $B_i$ in each. Repeated $i$ give proportional columns and vanish. **Only then** expand each $B_i$ in $h$. Repeated $h$ also give proportional derivative columns, because the powers differ by a multiple of $p$ and their ratio has derivative zero. The sum of the selected exponents is therefore at least
 
-For fixed $k\ge4$, could degree below $m-k+1$ occur for arbitrarily large primes? Such a family would give sets $B,D$ of size $\asymp_k\sqrt p$ with $|\sum_{x\in B,a\in D}\chi(x-a)|\gg_k p$. Indeed $\mathbb E S^2\gg_k\sqrt p$ and $\mathbb E|S|\le2k$, so a fixed fraction of the squared mass lies on sites with $|S|\ge c_k\sqrt p$. Since $\max|S|\ll_k\sqrt p$ there are $\asymp_k\sqrt p$ such sites. Take $B$ to be the larger sign class there. Partition the support by its boundedly many nonzero values of $A_a$. At least one class $D$ gives the asserted bias, forcing $|D|\gg_k\sqrt p$.
+$$
+sn-p\sum i+(p-1)\sum h\ \ge\ sn-ps(w-s)-\binom s2.
+$$
 
-The general step would follow from uniform cancellation at this scale. It remains conditional. See [Shkredov, Conjectures C and D](https://www.impan.pl/shop/en/publication/transaction/download/product/82083#page=2). For the polynomial methods compare [Hanson and Petridis](https://doi.org/10.1112/plms.12322), [Guruswami and Kopparty](https://doi.org/10.1007/s00493-014-3169-1) and [Cochrane](https://arxiv.org/abs/2612.36673v1). The Wronskian estimate above is proved directly.
+Here $\sum i\le s(w-1)-\binom s2$ and $\sum h\ge\binom s2$. The $L-s$ regular columns include the $g$ high-order functions. In a nonzero term, elimination among the regular functions over the ground field gives distinct orders, at least $g$ of them at least $D-L$. Their total is at least
 
-Run `python -m unittest -v` with Python 3.10+ for the [finite checks](test_range_sums.py). They include all 2,535 polynomials of degree at most $m$ at $p=3,5,7$ and 42,072 signed support and parameter choices at $p=5,7,11$. The [reconstruction code](range_sums.py) uses exact integer arithmetic. This is an AI-assisted research draft.
+$$
+\binom{L-s-g}{2}+g(D-L)+\binom g2.
+$$
+
+Off the support take $w=s=0$. Derivatives lose at most $\binom L2$ in total. Adding the estimates and subtracting that loss gives
+
+$$
+g(v+s+g)+s(m+v)-ps(w-s)\ge g(v+g)-\frac p4w(w-1).
+$$
+
+Indeed $v\ge1$ and $(w-2s)(w-2s-1)\ge0$ for integers. Summing the resulting local bounds proves Lemma 5.1 by the bound at infinity, since there are no other finite poles.
+
+### A lower bound for the mean absolute value
+
+The diagonal correction matters. We have $2r_x=D+w_x-|Y(x)|$. Four times the summand in Lemma 5.1 equals $((|Y(x)|-w_x)_+^2-v^2)_+$. Replacing this by $(Y(x)^2-v^2)_+$ costs at most $2D\sum_x w_x=2D^2$ in total. Since $\sum_x Y(x)^2=pQ-(\sum_a\sigma_aw_a)^2$,
+
+$$
+\sum_x\min(Y(x)^2,v^2)\ge pQ-3D^2-4L(m+v)-p(Q-D)\ge pv-5D^2.
+$$
+
+Let $A=5D^2/p$. Choose the first integer $v_0\ge1+A$ of the parity of $D$. Divide by $pv^2$ and sum for $v=v_0,v_0+2,\ldots,D-2$. The right side sums to at least $\frac12\log(D/v_0)-1$ by integral comparison since $A\sum_{j\ge v_0}j^{-2}\le1$. For integer $y$, splitting at $|y|$ gives $\sum_{j\ge1}\min(y^2/j^2,1)\le 2|y|$. Thus
+
+$$
+\log\frac D{3+5D^2/p}\le 4\mathbb E|Y|+2.
+$$
+
+This also holds trivially if $v_0\ge D$.
+
+## Why at most k shifts survive
+
+Apply the estimate with $w_a=|d_a|$ on the nonzero support and $\sigma_a=\operatorname{sgn}(d_a)$. Then $Y=2S$. Since $S=pu-K$, $K=\sum_xu_x$ and $\sum_x|u_x|\le k$, we have $\mathbb E|Y|\le4k$. Thus
+
+$$
+D\le e^{16k+2}(3+5D^2/p).
+$$
+
+We already know $D/p<e^{-22k}$. The quadratic term is less than $D/2$, so $D\le6e^{16k+2}\le e^{18k}$.
+
+If there are at least $s=k+1$ shifts, choose $s$ of them in $B$, put $E=\{x:b_x\ne0\}$, and set
+
+$$
+I(x)=\mathbf1_{x\notin B\cup E}\prod_{a\in B}\frac{1-\operatorname{sgn}(d_a)\chi(x-a)}2.
+$$
+
+Put $\Delta=s/\sqrt p+(4k+s)/p\le2s/\sqrt p$. Expanding the product and using Weil gives $\mathbb E I\ge2^{-s}-\Delta$ and $|\mathbb E(I\chi(x-c))|\le\Delta$ for every $c\notin B$. Each nonconstant product has at most $s+1$ distinct factors, and deleting the excluded sites costs at most $(4k+s)/p$.
+
+On $I=1$ the selected signs minimize their contributions. By parity,
+
+$$
+K-\frac12\sum_{a\in B}|d_a|
+\le k-\sum_{a\in B}\left\lceil\frac{|d_a|}{2}\right\rceil\le-1.
+$$
+
+Hence $0\le\mathbb E(If)\le-2^{-s}+(1+D/2)\Delta<0$, since $(2+e^{18k})(k+1)e^{-32k}<2^{-k-1}$. This contradiction gives at most $k$ shifts. The [bounded-shift theorem](range-sums.md) applies with $s=k$. Larger degrees already satisfy the degree inequality.
+
+**Open questions.** How small can the sufficient threshold be? When the congruence fails, the bound improves to $m-k+2$ by integrality. Determining the minimum in all these classes remains open here.
+
+## Checks and references
+
+Run `python -m unittest -v` in the repository root with Python 3.10+. The [weighted tests](test_weighted.py) compare 65,170 cases with repeated weights to direct disagreement counts, compute five Wronskians over finite fields after clearing denominators and check 3,864 affine parameter choices at $k=4$. For $p=17$, weights $2,5$ at $0,1$ and $L=3$, the determinant has order $-2$ at zero even though one column is forced to vanish there. The [other tests](test_range_sums.py) cover reconstruction, unit weights, bounded examples and echo rings.
+
+For context see [Kiss, Markó, Nagy and Somlai, Problem 5.2](https://arxiv.org/pdf/2311.06136v3#page=27), [Hanson and Petridis](https://doi.org/10.1112/plms.12322), [Guruswami and Kopparty](https://doi.org/10.1007/s00493-014-3169-1) and [Cochrane](https://arxiv.org/abs/2612.36673v1). The weighted estimate is proved here. This AI-assisted draft awaits independent human review.

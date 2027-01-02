@@ -85,3 +85,29 @@ def wronskian_bound(p: int, signs: Mapping[int, int], L: int) -> tuple[int, int]
         if errors < L:
             total += (L - errors) * (t - L - errors)
     return total, L * (m + t - 2 * L)
+
+
+def weighted_wronskian_bound(p: int, coefficients: Mapping[int, int], L: int) -> tuple[int, int]:
+    """Return four times both sides of the weighted inequality, exactly.
+
+    Map each distinct node to a nonzero signed integer weight. The strict
+    condition 2L < D gives v >= 1 in the local pole estimate.
+    """
+    chi = _character(p)
+    for a, d in coefficients.items():
+        if type(a) is not int or not 0 <= a < p or type(d) is not int or d == 0:
+            raise ValueError("expected least residues and nonzero integer weights")
+    D = sum(abs(d) for d in coefficients.values())
+    if type(L) is not int or not 1 <= L or 2 * L >= D or D > p // 2:
+        raise ValueError("require L >= 1 and 2L < D <= (p-1)/2")
+    v = D - 2 * L
+    total = 0
+    for x in range(p):
+        value = sum(d * chi[x - a] for a, d in coefficients.items())
+        # A shift evaluated at its own node contributes zero to the sum,
+        # but its entire weight is an error against each common sign.
+        diagonal = abs(coefficients.get(x, 0))
+        agreement = max(0, abs(value) - diagonal)
+        total += max(0, agreement**2 - v**2)
+    Q = sum(d * d for d in coefficients.values())
+    return total, 4 * L * (p // 2 + v) + p * (Q - D)

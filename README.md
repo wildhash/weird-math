@@ -13,8 +13,8 @@ $$
 has sum kp and degree (p−3)/2. This gives a negative answer to [Problem 5.2 in *On polynomials of small range sum*](https://arxiv.org/pdf/2311.06136v3#page=27).
 
 - [Counterexample and the bounded-shift theorem](range-sums.md). Chebyshev nodes characterize equality for k ≥ 3 in the stated range.
-- [Minimum degrees without a shift assumption](range-sums-unrestricted.md). For all sufficiently large primes, the minimum nonconstant degrees at sums 2p and 3p are (p−3)/2 and (p−5)/2, respectively. For each fixed k the degree is at least (p−1)/2 − Oₖ(√p). The sharp general bound remains open.
-- [Exact integer reconstruction](range_sums.py) recovers the shifted powers from a table of values and checks the signed-pattern inequality.
+- [Small range sums over prime fields](range-sums-unrestricted.md). The draft proves that for $k\ge2$ and $p>\exp(64k)$, nonconstant polynomials of range sum $kp$ have degree at least $(p-1)/2-k+1$. For $k\ge3$ the bound is attained exactly when $p\equiv\pm1\pmod{2(k-1)}$. In particular, the minimum at $4p$ is $(p-7)/2$ for sufficiently large primes.
+- [Exact integer reconstruction](range_sums.py) recovers the shifted powers from a table of values. The [weighted tests](test_weighted.py) check character sums and compute local orders of rational Wronskians.
 - [Iterating an uneven echo ring](echo-transients.md). The same polynomials determine how long a ring can take to enter a cycle. For six sites over the field of seven elements, the possible positive maximum times are 1, 2, 3 and 6.
 
 Run `python -m unittest -v` from the repository root with Python 3.10 or newer. The [finite checks](test_range_sums.py) use only the standard library.
