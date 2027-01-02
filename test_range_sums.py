@@ -118,6 +118,17 @@ class RangeSums(unittest.TestCase):
 
 
 class RoundedRangeSums(unittest.TestCase):
+    def test_character_reuse_and_validation(self):
+        from range_sums import _character
+
+        table = _character(7)
+        self.assertIsInstance(table, tuple)
+        self.assertEqual(table, (0, 1, 1, -1, 1, -1, -1))
+        self.assertIs(_character(7), table)
+        for invalid in (7.0, True, [7], 9):
+            with self.assertRaises(ValueError):
+                _character(invalid)
+
     def test_all_small_polynomials(self):
         """All 2,535 reduced polynomials of degree at most m over F_3, F_5 and F_7."""
         for p in (3, 5, 7):
@@ -129,7 +140,7 @@ class RoundedRangeSums(unittest.TestCase):
                 self.assertEqual(rep.reconstruct(), values)
                 self.assertEqual(rep.residue, (m - 2 * coefficients[m]) % p - m)
                 self.assertEqual(sum(rep.d), -rep.residue)
-                self.assertEqual(rep.twice_K + sum(rep.b), 2 * (sum(values) // p))
+                self.assertEqual(rep.twice_constant + sum(rep.b), 2 * (sum(values) // p))
                 self.assertTrue(all(abs(2 * v - p * b) <= m for v, b in zip(values, rep.b)))
 
     def test_known_families(self):
@@ -153,7 +164,7 @@ class RoundedRangeSums(unittest.TestCase):
                     self.assertEqual(sum(values), k * p)
                     rep = canonical_representation(values)
                     self.assertEqual(rep.b, odd)
-                    self.assertEqual(rep.twice_K, constant)
+                    self.assertEqual(rep.twice_constant, constant)
                     self.assertEqual(rep.d, tuple(sign * weights.get(a, 0) for a in range(p)))
 
     def test_exception_and_invalid_inputs(self):
@@ -162,7 +173,7 @@ class RoundedRangeSums(unittest.TestCase):
         rep = canonical_representation(values)
         self.assertEqual(sum(values), 2 * 13)
         self.assertEqual(rep.d, (1, -2, 1) + (0,) * 10)
-        self.assertEqual(rep.twice_K, 2)
+        self.assertEqual(rep.twice_constant, 2)
         for bad in ([0] * 2, [0] * 9, [-1, 0, 1], [3, 0, 0], [0.0] * 3,
                     [1, 0, 0], [x**3 % 5 for x in range(5)]):
             with self.assertRaises(ValueError):

@@ -1,17 +1,25 @@
 """Exact integer checks for the range-sum results, using Python 3.10+."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from math import isqrt
 from typing import Mapping, Sequence
 
 
-def _character(p: int) -> list[int]:
-    if type(p) is not int or p < 3 or any(p % n == 0 for n in range(2, isqrt(p) + 1)):
+def _character(p: int) -> tuple[int, ...]:
+    if type(p) is not int or p < 3:
+        raise ValueError("p must be an odd prime")
+    return _prime_character(p)
+
+
+@lru_cache(maxsize=8)
+def _prime_character(p: int) -> tuple[int, ...]:
+    if any(p % n == 0 for n in range(2, isqrt(p) + 1)):
         raise ValueError("p must be an odd prime")
     chi = [0] + [-1] * (p - 1)
     for x in range(1, (p + 1) // 2):
         chi[x * x % p] = 1
-    return chi
+    return tuple(chi)
 
 
 @dataclass(frozen=True)
@@ -19,7 +27,7 @@ class RoundedRepresentation:
     """The integer identity 2 f(x) = p b(x) + 2 K + sum_a d(a) chi(x-a)."""
 
     b: tuple[int, ...]
-    twice_K: int
+    twice_constant: int
     d: tuple[int, ...]
     residue: int
 
@@ -29,7 +37,7 @@ class RoundedRepresentation:
         terms = [(a, d) for a, d in enumerate(self.d) if d]
         values = []
         for x, b in enumerate(self.b):
-            twice_f = p * b + self.twice_K + sum(d * chi[x - a] for a, d in terms)
+            twice_f = p * b + self.twice_constant + sum(d * chi[x - a] for a, d in terms)
             if twice_f % 2 or not 0 <= twice_f < 2 * p:
                 raise ValueError("reconstruction must give least integer representatives")
             values.append(twice_f // 2)

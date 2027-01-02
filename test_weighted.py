@@ -160,7 +160,7 @@ class WeightedCharacters(unittest.TestCase):
                             row = [(b - a) % p for a, b in zip(row, row[1:])]
                         self.assertEqual(p - len(row), (p - 7) // 2)
                         if p > 24:
-                            self.assertEqual(canonical_representation(values).twice_K, 6)
+                            self.assertEqual(canonical_representation(values).twice_constant, 6)
 
     def test_invalid_weighted_cases(self):
         for args in [(7, {1: 0}, 1), (7, {1: 4}, 1), (11, {1: 4}, 2),
