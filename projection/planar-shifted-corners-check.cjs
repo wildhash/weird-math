@@ -42,10 +42,23 @@ const rectangles = axes.map(i => [0, 1].map(j => {
   return [Math.min(...values), Math.max(...values)];
 }));
 function check(e, k=0) {
-  if (!Number.isFinite(e) || e<=0 || e>GRID_END) throw RangeError('outside regression range');
-  function requireAt(ok, label) {
-    if (!ok) throw Error(label + ' at epsilon=' + e);
+  // Written as !(in range) so NaN fails too. e > 0 also keeps Q - z >= e > 0,
+  // so the division for the face weight below is never by zero.
+  if (!(e > 0 && e <= GRID_END)) {
+    throw RangeError('epsilon=' + e + ' outside (0, ' + GRID_END + ']');
   }
+  if (!(k >= 0 && k <= Math.min(2*e, 8/25))) {
+    throw RangeError('tilt k=' + k + ' outside [0, min(2*epsilon, 8/25)] at epsilon=' + e);
+  }
+  function requireAt(ok, label, detail) {
+    if (!ok) throw Error(label + ' failed at epsilon=' + e + ', k=' + k +
+      (detail === undefined ? '' : ': ' + detail));
+  }
+  // Names follow planar-shifted-corners.md: c, t, r, a, Q and q = (a,Q,-e,-e)
+  // are the note's first display; b = k*e and z = e*sqrt(1-k^2/3) are the
+  // shift of the surviving vertices; u and h are the note's slope and support
+  // level, with c - a standing for the note's 1 + B (B = 2e - a). Q is the
+  // second coordinate of the extra generator q, not a charge or a count.
   const c = 1 + 2*e;
   const t = e * (2*c + Math.sqrt(3*c*c + e*e)) / (c*c - e*e);
   const r = Math.hypot(t, Math.sqrt(3));
@@ -63,7 +76,8 @@ function check(e, k=0) {
         const [lo,hi] = rectangles[i][j];
         return Math.max(lo-v,0,v-hi);
       });
-      requireAt(Math.hypot(...residual) <= e+tol, 'outward view '+i);
+      const gap = Math.hypot(...residual);
+      requireAt(gap <= e+tol, 'outward view '+i, 'gap '+gap+' > '+e);
     }
     for (const x of cube) {
       const y = project(x,i);
@@ -72,23 +86,28 @@ function check(e, k=0) {
   }
   const n = [u,1,u,u], p = n.map(x => x*h/(1+3*u*u));
   for (const x of generators) {
-    requireAt(axes.reduce((s,i) => s+n[i]*x[i],0) >= h-tol,'support');
+    const level = axes.reduce((s,i) => s+n[i]*x[i],0);
+    requireAt(level >= h-tol,'support', 'n.x='+level+' < h='+h);
   }
   const l = (p[1]-z)/(Q-z);
   const weights = [l,...[0,2,3].map(i => p[i]-b-l*(q[i]-b))];
   const face = [q,shifted[0],shifted[3],shifted[7]];
-  requireAt(weights.every(x => x >= -tol), 'weight');
-  requireAt(Math.abs(weights.reduce((s,x) => s+x,0)-1) < tol,'weight sum');
+  requireAt(weights.every(x => x >= -tol), 'weight', 'weights '+weights.join(', '));
+  const total = weights.reduce((s,x) => s+x,0);
+  requireAt(Math.abs(total-1) < tol,'weight sum', 'sum '+total);
   const foot = axes.map(i => face.reduce((s,x,j) => s+weights[j]*x[i],0));
-  requireAt(distance(foot,p) < tol,'foot');
+  requireAt(distance(foot,p) < tol,'foot', 'off by '+distance(foot,p));
   const before = t/Math.sqrt(1+3*t*t), after = h/Math.sqrt(1+3*u*u);
-  requireAt(Math.abs(Math.hypot(...foot)-after)<tol && after>before,'distance');
+  requireAt(Math.abs(Math.hypot(...foot)-after)<tol && after>before,'distance',
+    '|foot|='+Math.hypot(...foot)+', new='+after+', old='+before);
   return {before,after};
 }
 function compare(e) {
   const base = check(e);
   const tilted = check(e, Math.min(2*e, 8/25)).after;
-  if (!(tilted > base.after)) throw Error('tilt did not improve at ' + e);
+  if (!(tilted > base.after)) {
+    throw Error('tilt did not improve at epsilon=' + e + ': ' + tilted + ' <= ' + base.after);
+  }
   return {...base, tilted};
 }
 for (let i=1; i<=GRID_SIZE; i++) compare(GRID_END*i/GRID_SIZE);
