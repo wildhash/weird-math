@@ -22,6 +22,8 @@ The leading terms cancel too. The coefficient of $X^{m-1}$ is $m\ne0$, so the de
 
 For $p=7$ and $k=2$, the polynomial is $3X^2-3X+3$. Its values in input order are $3,3,2,0,4,0,2$, with sum $14$. The argument applies to infinitely many primes for each fixed $k$. The paper's main theorem concerns $k=1$, where the lower endpoint $k-2$ in this construction would be negative.
 
+For $k=2,3$ the minimum degrees for sufficiently large primes are exactly $m-1,m-2$, respectively. The [unrestricted argument](range-sums-unrestricted.md) recovers shifts directly from the values, then applies the next theorem.
+
 ## A replacement bound for a bounded number of shifts
 
 How much cancellation can one obtain by combining more shifted powers? Allow arbitrary field coefficients. Fix integers $s\ge1$ and $k\ge2$. Consider a nonconstant polynomial
@@ -134,7 +136,7 @@ $$
 
 This is the Chebyshev identity. At $U=z^j$ the values alternate between $1$ and $-1$. The $n+1$ nodes are distinct because $U+U^{-1}$ determines the pair $\{U,U^{-1}\}$. They exhaust the $n+1$ roots of $AB$ without multiplicity. At roots of $A$ the value of $F$ is $-1$ and at roots of $B$ it is $1$, which forces the alternating signs. Frobenius fixes $u_1$ exactly when $z^p=z^{\pm1}$, equivalently $p\equiv\pm1\pmod{2n}$. This condition fixes every node.
 
-**Conversely.** For the displayed nodes and weights, the integer expression with $K=k-1$ is between $0$ and $2k-2<p/2$. The two odd endpoints each add $p/2$ to its sum, giving $R(P)=kp$. To check the degree, fold the terms indexed by $j$ and $2n-j$ together. For $0\le\ell\le n$ this gives
+**Conversely.** For the displayed nodes and weights, the rational lift with $K=k-1$ is between $0$ and $2k-2<p/2$. At each of the two endpoints it is strictly half-integral, so each adds $p/2$ to its sum, giving $R(P)=kp$. To check the degree, fold the terms indexed by $j$ and $2n-j$ together. For $0\le\ell\le n$ this gives
 
 $$
 \sum_{j=0}^n d_j u_j^\ell
@@ -148,6 +150,6 @@ For $\ell<n$ every inner geometric sum vanishes. At $\ell=n$ only $h=0,n$ surviv
 
 - **An equality example.** With $k=3$, $p=13$, the nodes $1,0,-1$ and weights $1,-2,1$ give $3+2X^2+2X^4$. Its degree is $4$ and its integer range sum is $39$.
 - **A small-prime exception to the lower bound.** Also at $p=13$, take $k=2$ and $1+(X^6-2(X-1)^6+(X-2)^6)/2$. Its values are $6,2,6,3,0,0,2,1,1,2,0,0,3$. It has sum $26$ and degree $4<5$. Dropping the size hypothesis from the lower bound would be wrong.
-- **What remains open here.** For fixed $k$, can a nonconstant polynomial with $R(P)=kp$ have degree below $m-k+1$ for arbitrarily large primes? The argument requires any such family to use an unbounded number of shifts. It gives no unrestricted lower bound of that strength.
+- **What remains open here.** For fixed $k\ge4$, can a nonconstant polynomial with $R(P)=kp$ have degree below $m-k+1$ for arbitrarily large primes? The [new bound](range-sums-unrestricted.md) forces the minimum number of shifts in any such family to be of order $\sqrt p$.
 
 The alternating half-weights are familiar from [Chebyshev interpolation, §5](https://people.maths.ox.ac.uk/trefethen/ATAP/first6.pdf#page=43). The proof above derives their necessity in this restricted range-sum problem. No priority claim is made. See [echo-ring dynamics](echo-transients.md) for an application and [the reproducible checks](test_range_sums.py) for finite examples.

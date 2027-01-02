@@ -2,8 +2,10 @@
 
 import unittest
 from collections import Counter, defaultdict
-from itertools import combinations_with_replacement
+from itertools import combinations, combinations_with_replacement, product
 from math import isqrt
+
+from range_sums import canonical_representation, wronskian_bound
 
 
 def is_prime(n):
@@ -113,6 +115,76 @@ class RangeSums(unittest.TestCase):
                   for x in range(13)]
         self.assertEqual(sum(values), 26)
         self.assertEqual(interpolation_degree(13, values), 4)
+
+
+class RoundedRangeSums(unittest.TestCase):
+    def test_all_small_polynomials(self):
+        """All 2,535 reduced polynomials of degree at most m over F_3, F_5 and F_7."""
+        for p in (3, 5, 7):
+            m = p // 2
+            for coefficients in product(range(p), repeat=m + 1):
+                values = tuple(sum(c * x**i for i, c in enumerate(coefficients)) % p
+                               for x in range(p))
+                rep = canonical_representation(values)
+                self.assertEqual(rep.reconstruct(), values)
+                self.assertEqual(rep.residue, (m - 2 * coefficients[m]) % p - m)
+                self.assertEqual(sum(rep.d), -rep.residue)
+                self.assertEqual(rep.twice_K + sum(rep.b), 2 * (sum(values) // p))
+                self.assertTrue(all(abs(2 * v - p * b) <= m for v, b in zip(values, rep.b)))
+
+    def test_known_families(self):
+        """Canonical weights for both k=2 families and several k=3 cases."""
+        for p in (23, 101):
+            for k, weights in [
+                (2, {0: 2, 1: -2}),
+                (2, {0: 1, 1: -1}),
+                (3, {0: 2, 1: -2}),
+                (3, {0: 1, 1: -1}),
+                (3, {1: 1, 0: -2, p - 1: 1}),
+                (3, {2: 1}),
+            ]:
+                odd = tuple(weights.get(x, 0) % 2 for x in range(p))
+                constant = 2 * k - sum(odd)
+                for sign in (-1, 1):
+                    values = []
+                    for x in range(p):
+                        delta = sum(d * pow(x - a, p // 2, p) for a, d in weights.items())
+                        values.append((constant + sign * delta) * pow(2, -1, p) % p)
+                    self.assertEqual(sum(values), k * p)
+                    rep = canonical_representation(values)
+                    self.assertEqual(rep.b, odd)
+                    self.assertEqual(rep.twice_K, constant)
+                    self.assertEqual(rep.d, tuple(sign * weights.get(a, 0) for a in range(p)))
+
+    def test_exception_and_invalid_inputs(self):
+        values = [6, 2, 6, 3, 0, 0, 2, 1, 1, 2, 0, 0, 3]
+        self.assertEqual(interpolation_degree(13, values), 4)
+        rep = canonical_representation(values)
+        self.assertEqual(sum(values), 2 * 13)
+        self.assertEqual(rep.d, (1, -2, 1) + (0,) * 10)
+        self.assertEqual(rep.twice_K, 2)
+        for bad in ([0] * 2, [0] * 9, [-1, 0, 1], [3, 0, 0], [0.0] * 3,
+                    [1, 0, 0], [x**3 % 5 for x in range(5)]):
+            with self.assertRaises(ValueError):
+                canonical_representation(bad)
+
+    def test_signed_supports(self):
+        """All signed supports and admissible L over F_5, F_7 and F_11."""
+        # At p=5 only row 3 is perfect. At p=11 rows 0,1,7 have one error and row 4 none.
+        self.assertEqual(wronskian_bound(5, {0: 1, 1: 1}, 1), (1, 2))
+        self.assertEqual(wronskian_bound(11, {0: 1, 1: 1, 2: -1, 3: 1}, 2), (7, 10))
+        for p in (5, 7, 11):
+            for t in range(2, p // 2 + 1):
+                for nodes in combinations(range(p), t):
+                    for signs in product((-1, 1), repeat=t):
+                        support = dict(zip(nodes, signs))
+                        for L in range(1, t // 2 + 1):
+                            lhs, rhs = wronskian_bound(p, support, L)
+                            self.assertLessEqual(lhs, rhs, (p, support, L))
+        for bad in [(5, {0: 1, 1: 1}, 0), (5, {0: 1, 1: 1, 2: 1}, 1),
+                    (7, {0: 1, 7: -1}, 1), (7, {0: 1, 1: 0}, 1)]:
+            with self.assertRaises(ValueError):
+                wronskian_bound(*bad)
 
 
 class EchoRings(unittest.TestCase):
